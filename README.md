@@ -16,6 +16,6 @@
 ## ローカルで動かす
 
 ```sh
-python3 -m http.server 8000
-# → http://localhost:8000
+python3 -m http.server 2718
+# → http://localhost:2718
 ```
