@@ -23,6 +23,7 @@ DEFAULT_DICT = os.environ.get(
     os.path.expanduser("~/.local/share/unidic/kindai-bungo-v202512"),
 )
 MAX_CHARS = 200_000
+USER_DICT = "user-dict.txt"
 
 # UniDic feature columns (see the dictionary's feature.def / dicrc).
 POS1, POS2, POS3, CTYPE, CFORM, LEMMA, ORTH_BASE, KANA = 0, 1, 2, 4, 5, 7, 10, 20
@@ -108,6 +109,23 @@ class Handler(SimpleHTTPRequestHandler):
         if self.path.startswith("/.") or "/.venv" in self.path:
             return self.send_error(404)
         return super().do_GET()
+
+    def do_PUT(self):
+        if self.path != "/api/user-dict":
+            return self.send_error(404)
+        length = int(self.headers.get("Content-Length", 0))
+        if length > 1_000_000:
+            return self.send_json(413, {"error": "user dictionary too large"})
+        try:
+            text = self.rfile.read(length).decode("utf-8")
+        except UnicodeDecodeError:
+            return self.send_json(400, {"error": "expected UTF-8 text"})
+        path = os.path.join(ROOT, USER_DICT)
+        tmp = path + ".tmp"
+        with open(tmp, "w", encoding="utf-8", newline="\n") as f:
+            f.write(text if text.endswith("\n") or not text else text + "\n")
+        os.replace(tmp, path)  # atomic: a half-written file is never served
+        return self.send_json(200, {"saved": USER_DICT, "bytes": len(text.encode("utf-8"))})
 
     def do_POST(self):
         if self.path != "/api/unidic":
