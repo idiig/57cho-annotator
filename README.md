@@ -18,7 +18,27 @@
 
 ## ローカルで動かす
 
+### 近代文語UniDic を使う（推奨）
+
+旧字体・歴史的仮名遣い・文語活用をそのまま解析できます。辞書が約 2.5GB あるため、ブラウザではなくローカルの Python サーバで解析します。
+
+```sh
+# 1. 辞書（国立国語研究所 近代文語UniDic, CC BY-NC-SA 4.0）を取得・展開
+mkdir -p ~/.local/share/unidic/kindai-bungo-v202512
+curl -LO https://clrd.ninjal.ac.jp/unidic_archive/2512/unidic-kindai-bungo-v202512.zip
+unzip unidic-kindai-bungo-v202512.zip -d ~/.local/share/unidic/kindai-bungo-v202512
+
+# 2. 依存（MeCab 同梱の fugashi）
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+
+# 3. 起動 → http://127.0.0.1:2718/
+.venv/bin/python server.py            # --dict PATH / --port N で変更可
+```
+
+辞書はリポジトリに含めません（非営利ライセンスのため）。入力本文は 127.0.0.1 のサーバにのみ送信されます。
+
+### 静的ファイルのみ（Kuromoji・現代語辞書）
+
 ```sh
 python3 -m http.server 2718
-# → http://localhost:2718
 ```
