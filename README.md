@@ -2,7 +2,8 @@
 
 日本語の文節分割・仮名変換・五七調分析ツール。ビルド不要の静的サイト（`index.html` 1ファイル）と、近代文語UniDic で解析する小さな Python サーバ（`server.py`）からなります。
 
-- オンライン版：https://idiig.github.io/57cho-annotator/
+- オンライン版：https://idiig-57cho-annotator.hf.space/ （Hugging Face Space：画面と近代文語UniDic 解析サーバ）
+- GitHub Pages 版：https://idiig.github.io/57cho-annotator/ （上記の解析サーバを利用）
   （近代文語UniDic は Hugging Face Space 上の解析サーバを使用。サーバ休止中は起動まで1〜2分かかり、その間は Kuromoji で解析できます）
 
 ## 機能

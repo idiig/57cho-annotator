@@ -10,7 +10,7 @@ license: cc-by-nc-sa-4.0
 ---
 
 近代文語UniDic による形態素解析 API。フロントエンドは
-[GitHub Pages 版](https://idiig.github.io/57cho-annotator/)
+[GitHub Pages 版](https://idiig.github.io/57cho-annotator/)・[Space 上の画面](https://idiig-57cho-annotator.hf.space/)
 （ソース：[idiig/57cho-annotator](https://github.com/idiig/57cho-annotator)）。
 
 - `GET /api/health` / `POST /api/unidic {"texts": [...]}`

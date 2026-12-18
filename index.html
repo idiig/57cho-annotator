@@ -20,7 +20,7 @@ function expandOdoriji(s){const V=m=>m==='／″＼'||m==='〴〵';return s.repl
 function cleanRuby(s){return s.replace(/｜([^｜《\r\n]+)《[^》\r\n]*》/gu,'$1').replace(/《[^》\r\n]*》/gu,'').replace(/［＃[^］]*］/gu,'')}
 let unidicReady=false,unidicTok=null;
 // Where the UniDic API lives: same origin under server.py; the Hugging Face Space on GitHub Pages; ?api=URL overrides.
-const REMOTE_API='';
+const REMOTE_API='https://idiig-57cho-annotator.hf.space';
 const API_BASE=(()=>{const q=new URLSearchParams(location.search).get('api');if(q!==null)return q.replace(/\/+$/,'');return /\.github\.io$/.test(location.hostname)?REMOTE_API:''})();
 const UD_KEY='bunsetsu.userDict';
 function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
