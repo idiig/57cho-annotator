@@ -2,7 +2,7 @@
 
 日本語の文節分割・仮名変換・五七調分析ツール。ビルド不要の静的サイト（`index.html` 1ファイル）と、近代文語UniDic で解析する小さな Python サーバ（`server.py`）からなります。
 
-- オンライン版：https://idiig.github.io/57cho-annotator/ （Kuromoji で解析。近代文語UniDic はローカルで server.py を起動して使用）
+- オンライン版：https://idiig.github.io/57cho-annotator/ （近代文語UniDic は試験公開中の解析サーバ https://mac-mini-2026.tail36c8f0.ts.net/ を使用。サーバ停止時は Kuromoji で解析）
 
 ## 機能
 
@@ -20,7 +20,7 @@
 
 ## プライバシー
 
-Kuromoji モードでは辞書（[Kuromoji.js](https://github.com/takuyaa/kuromoji.js) / IPADIC）を jsDelivr CDN から取得し、入力本文はブラウザ内で処理します。近代文語UniDic モードでは本文を解析サーバ（ローカル版は 127.0.0.1）に送信します。サーバは本文を保存しません。
+Kuromoji モードでは辞書（[Kuromoji.js](https://github.com/takuyaa/kuromoji.js) / IPADIC）を jsDelivr CDN から取得し、入力本文はブラウザ内で処理します。近代文語UniDic モードでは本文を解析サーバ（ローカル版は 127.0.0.1、オンライン版は上記サーバ）に送信します。サーバは本文を保存しません。
 
 ## ローカルで動かす
 
