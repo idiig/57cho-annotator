@@ -2,9 +2,7 @@
 
 日本語の文節分割・仮名変換・五七調分析ツール。ビルド不要の静的サイト（`index.html` 1ファイル）と、近代文語UniDic で解析する小さな Python サーバ（`server.py`）からなります。
 
-- オンライン版：https://idiig-57cho-annotator.hf.space/ （Hugging Face Space：画面と近代文語UniDic 解析サーバ）
-- GitHub Pages 版：https://idiig.github.io/57cho-annotator/ （上記の解析サーバを利用）
-  （近代文語UniDic は Hugging Face Space 上の解析サーバを使用。サーバ休止中は起動まで1〜2分かかり、その間は Kuromoji で解析できます）
+- オンライン版：https://idiig.github.io/57cho-annotator/ （Kuromoji で解析。近代文語UniDic はローカルで server.py を起動して使用）
 
 ## 機能
 
@@ -14,12 +12,12 @@
 - 字形統一：旧字体・異体字を新字体に統一して解析（出力も統一／原文の字形を保持／統一しない を選択）
 - 歴史的仮名遣いの送り仮名補正：商ひ・言ふ・問はず等を解析時のみ現代仮名遣いで辞書照合（読みは原文の仮名を保持）
 - 踊り字展開：青空文庫のくの字点（／＼・／″＼）と ゝゞヽヾ を展開して解析
-- ユーザー辞書（`user-dict.txt`）：文節境界と読みを人手で指定。画面の「05 ユーザー辞書」で編集・保存（server.py 起動時）
-- 推奨区切り（五七調の結合後）を表示し、境界（クリック・ドラッグ）と読み（クリック）を手動調整。調整は user-dict.txt に自動で書き込み、再計算する（オンライン版ではブラウザ内に保存し、「ダウンロード」で user-dict.txt として取得）
+- ユーザー辞書：文節境界と読みを人手で指定。辞書は各自のブラウザに保存し、サーバには送信しない。ファイルとしてダウンロード・読み込みが可能。`example-dict.txt` は『たけくらべ』冒頭用の例（初回はこれを読み込む）
+- 推奨区切り（五七調の結合後）を表示し、境界（クリック・ドラッグ）と読み（クリック）を手動調整。調整はユーザー辞書に自動で書き込み、再計算する
 
 ## プライバシー
 
-Kuromoji モードでは辞書（[Kuromoji.js](https://github.com/takuyaa/kuromoji.js) / IPADIC）を jsDelivr CDN から取得し、入力本文はブラウザ内で処理します。近代文語UniDic モードでは本文を解析サーバ（ローカル版は 127.0.0.1、オンライン版は Hugging Face Space）に送信します。サーバは本文を保存しません。
+Kuromoji モードでは辞書（[Kuromoji.js](https://github.com/takuyaa/kuromoji.js) / IPADIC）を jsDelivr CDN から取得し、入力本文はブラウザ内で処理します。近代文語UniDic モードでは本文を解析サーバ（ローカル版は 127.0.0.1）に送信します。サーバは本文を保存しません。
 
 ## ローカルで動かす
 
@@ -51,7 +49,7 @@ python3 -m http.server 2718
 ### オンライン版の構成
 
 - フロントエンド：このリポジトリの `main` を GitHub Pages で配信。`index.html` の `REMOTE_API` に解析サーバの URL を設定する（`?api=URL` で一時的に上書き可）。
-- 解析サーバ：`space/` の Dockerfile と README を Hugging Face Space（Docker SDK）に置く。ビルド時に近代文語UniDic を国立国語研究所から取得し、`server.py --read-only --cors https://idiig.github.io` で起動する。
+- 解析サーバ（任意）：`space/` の Dockerfile と README を Hugging Face Space（Docker SDK、PRO が必要）などに置き、`REMOTE_API` に URL を設定する。ビルド時に近代文語UniDic を国立国語研究所から取得し、`server.py --cors https://idiig.github.io` で起動する。
 
 ## ライセンス
 

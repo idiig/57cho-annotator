@@ -13,11 +13,11 @@ RUN mkdir -p /dict && curl -fL "$UNIDIC_URL" -o /tmp/unidic.zip \
     && rm -rf /tmp/unidic && test -f /dict/sys.dic
 
 ARG REPO=https://raw.githubusercontent.com/idiig/57cho-annotator/main
-ADD $REPO/server.py $REPO/index.html $REPO/user-dict.txt /app/
+ADD $REPO/server.py $REPO/index.html $REPO/example-dict.txt /app/
 RUN chmod -R a+rX /app /dict
 
 USER 1000
 WORKDIR /app
 EXPOSE 7860
 CMD ["python", "server.py", "--host", "0.0.0.0", "--port", "7860", "--dict", "/dict", \
-     "--read-only", "--cors", "https://idiig.github.io"]
+     "--cors", "https://idiig.github.io"]
