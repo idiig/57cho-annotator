@@ -2,7 +2,7 @@
 """文節帖 local server: serves the static page and a 近代文語UniDic tokenizer API.
 
 Usage:
-    .venv/bin/python server.py [--port 2718] [--dict PATH]
+    .venv/bin/python server.py [--port 2718] [--dict PATH] [--read-only] [--cors ORIGIN ...]
 
 The dictionary defaults to $BUNSETSU_UNIDIC or
 ~/.local/share/unidic/kindai-bungo-v202512. If fugashi or the dictionary is
@@ -85,10 +85,25 @@ def to_token(surface, f, prev):
 class Handler(SimpleHTTPRequestHandler):
     unidic = None
     unidic_error = None
+    read_only = False  # public deployments must not let visitors rewrite user-dict.txt
+    cors = ()  # origins (e.g. the GitHub Pages site) allowed to call the API
 
     def end_headers(self):
         self.send_header("Cache-Control", "no-store")
+        origin = self.headers.get("Origin")
+        if origin and self.path.startswith("/api/") and origin in type(self).cors:
+            self.send_header("Access-Control-Allow-Origin", origin)
+            self.send_header("Vary", "Origin")
         super().end_headers()
+
+    def do_OPTIONS(self):
+        if self.path not in ("/api/health", "/api/unidic"):
+            return self.send_error(404)
+        self.send_response(204)
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.send_header("Access-Control-Max-Age", "86400")
+        self.end_headers()
 
     def send_json(self, status, obj):
         body = json.dumps(obj, ensure_ascii=False).encode("utf-8")
@@ -113,6 +128,8 @@ class Handler(SimpleHTTPRequestHandler):
     def do_PUT(self):
         if self.path != "/api/user-dict":
             return self.send_error(404)
+        if type(self).read_only:
+            return self.send_json(403, {"error": "read-only server"})
         length = int(self.headers.get("Content-Length", 0))
         if length > 1_000_000:
             return self.send_json(413, {"error": "user dictionary too large"})
@@ -151,9 +168,14 @@ class Handler(SimpleHTTPRequestHandler):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--host", default="127.0.0.1")
-    ap.add_argument("--port", type=int, default=2718)
+    ap.add_argument("--port", type=int, default=int(os.environ.get("PORT", 2718)))
     ap.add_argument("--dict", default=DEFAULT_DICT, help="近代文語UniDic directory (contains sys.dic)")
+    ap.add_argument("--read-only", action="store_true", help="refuse PUT /api/user-dict")
+    ap.add_argument("--cors", nargs="*", default=[], metavar="ORIGIN",
+                    help="origins allowed to call the API, e.g. https://idiig.github.io")
     args = ap.parse_args()
+    Handler.read_only = args.read_only
+    Handler.cors = tuple(o.rstrip("/") for o in args.cors)
 
     if not os.path.exists(os.path.join(args.dict, "sys.dic")):
         Handler.unidic_error = f"dictionary not found: {args.dict}"
